@@ -1,3 +1,4 @@
+import { notifyError } from '../../utils/notifications';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -62,7 +63,7 @@ const OrderHistory = () => {
         if (error) throw error;
         setOrders(data || []);
       } catch (err) {
-        console.error('Error fetching orders:', err);
+        notifyError('Error fetching orders:', err);
       } finally {
         setIsLoading(false);
       }

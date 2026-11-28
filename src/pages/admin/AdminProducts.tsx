@@ -1,3 +1,4 @@
+import { notifyError } from '../../utils/notifications';
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
@@ -32,6 +33,7 @@ interface Product {
   category_id: string | null;
   image_url: string | null;
   stock: number;
+  is_active?: boolean;
   created_at: string;
   images?: ProductImage[];
 }
@@ -136,7 +138,7 @@ const AdminProducts = () => {
       setProducts(productsWithImages);
       setTotalCount(count || 0);
     } catch (error) {
-      console.error('Error fetching products:', error);
+      notifyError('Error fetching products:', error);
     } finally {
       setIsLoading(false);
     }
@@ -151,7 +153,7 @@ const AdminProducts = () => {
       if (error) throw error;
       setCategories(data || []);
     } catch (error) {
-      console.error('Error fetching categories:', error);
+      notifyError('Error fetching categories:', error);
     }
   };
 
@@ -164,7 +166,7 @@ const AdminProducts = () => {
       if (error) throw error;
       setServices(data || []);
     } catch (error) {
-      console.error('Error fetching services:', error);
+      notifyError('Error fetching services:', error);
     }
   };
 
@@ -231,7 +233,7 @@ const AdminProducts = () => {
         resetForm();
         fetchProducts();
       } catch (error: any) {
-        console.error('Error saving product:', error);
+        notifyError('Error saving product:', error);
         toast(error.message || 'Failed to save product', 'error', 'Save Failed');
       } finally {
         setIsUploading(false);
@@ -275,9 +277,9 @@ const AdminProducts = () => {
 
   const handleDelete = async (id: string) => {
     const ok = await confirm({
-      title: 'Delete Product',
-      message: 'Are you sure you want to delete this product? All images will also be removed. This cannot be undone.',
-      confirmLabel: 'Delete',
+      title: 'Remove Product',
+      message: 'This product will be removed from the storefront while order history is preserved.',
+      confirmLabel: 'Remove',
       cancelLabel: 'Cancel',
       danger: true,
     });
@@ -286,17 +288,24 @@ const AdminProducts = () => {
     try {
       const { data: images } = await supabase.from('product_images').select('*').eq('product_id', id);
       if (images) {
-        for (const image of images) {
+        const cleanupResults = await Promise.allSettled(images.map(async (image) => {
           const publicId = image.image_url.split('/').pop()?.split('.')[0];
           if (publicId) await deleteImage(publicId);
+        }));
+        if (cleanupResults.some((result) => result.status === 'rejected')) {
+          toast('The product was removed, but one or more Cloudinary images could not be cleaned up.', 'warning', 'Image Cleanup Incomplete');
         }
       }
-      const { error } = await supabase.from('products').delete().eq('id', id);
+
+      const { error } = await supabase
+        .from('products')
+        .update({ is_active: false })
+        .eq('id', id);
       if (error) throw error;
-      toast('Product deleted successfully.', 'success');
+      toast('The product was removed from the storefront and order history was preserved.', 'success', 'Product Removed');
       fetchProducts();
     } catch (error: any) {
-      console.error('Error deleting product:', error);
+      notifyError('Error deleting product:', error);
       toast(error.message || 'Failed to delete product', 'error', 'Delete Failed');
     }
   };

@@ -1,3 +1,4 @@
+import { notifyError } from '../../utils/notifications';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiImage, FiX, FiStar, FiCheck } from 'react-icons/fi';
@@ -86,7 +87,7 @@ const AdminCategories = () => {
       setCategories(data || []);
       setTotalCount(count || 0);
     } catch (error) {
-      console.error('Error fetching categories:', error);
+      notifyError('Error fetching categories:', error);
     } finally {
       setIsLoading(false);
     }
@@ -111,7 +112,7 @@ const AdminCategories = () => {
         }
       }
     } catch (error) {
-      console.error('Error fetching featured settings:', error);
+      notifyError('Error fetching featured settings:', error);
     }
   };
 
@@ -144,7 +145,7 @@ const AdminCategories = () => {
       setFeaturedSaved(true);
       setTimeout(() => setFeaturedSaved(false), 2500);
     } catch (error) {
-      console.error('Error saving featured settings:', error);
+      notifyError('Error saving featured settings:', error);
     } finally {
       setSavingFeatured(false);
     }
@@ -192,7 +193,7 @@ const AdminCategories = () => {
         setImagePreviewUrl('');
         fetchCategories();
       } catch (error: any) {
-        console.error('Error saving category:', error);
+        notifyError('Error saving category:', error);
         toast(error.message || 'Failed to save category', 'error', 'Save Failed');
       } finally {
         setIsLoading(false);
@@ -229,7 +230,7 @@ const AdminCategories = () => {
       toast('Category deleted successfully.', 'success');
       fetchCategories();
     } catch (error: any) {
-      console.error('Error deleting category:', error);
+      notifyError('Error deleting category:', error);
       toast(error.message || 'Failed to delete category', 'error', 'Delete Failed');
     }
   };

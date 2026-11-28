@@ -1,3 +1,4 @@
+import { notifyError } from '../../utils/notifications';
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -175,7 +176,7 @@ const ProductDetail = () => {
         setServices([]);
       }
     } catch (err) {
-      console.error(err);
+      notifyError(err);
       navigate('/shop');
     } finally {
       setIsLoading(false);

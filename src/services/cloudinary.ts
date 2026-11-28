@@ -1,7 +1,14 @@
+import { notifyError } from '../utils/notifications';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME
 const API_KEY = import.meta.env.VITE_CLOUDINARY_API_KEY
 const API_SECRET = import.meta.env.VITE_CLOUDINARY_API_SECRET
+
+const assertCloudinaryConfig = () => {
+  if (!CLOUD_NAME || !API_KEY || !API_SECRET) {
+    throw new Error('Cloudinary is not configured for this environment')
+  }
+}
 
 const sha1 = async (message: string): Promise<string> => {
   const encoder = new TextEncoder()
@@ -64,6 +71,7 @@ export const compressToWebP = async (file: File, quality = 85): Promise<Blob> =>
 
 export const uploadImage = async (file: File, folder: string = 'products', quality = 85): Promise<string> => {
   try {
+    assertCloudinaryConfig()
     const webpBlob = await compressToWebP(file, quality)
     const compressedFile = new File([webpBlob], file.name.replace(/\.[^/.]+$/, '.webp'), {
       type: 'image/webp',
@@ -103,7 +111,7 @@ export const uploadImage = async (file: File, folder: string = 'products', quali
 
     return data.secure_url
   } catch (error) {
-    console.error('Error uploading image:', error)
+    notifyError('Error uploading image:', error)
     throw error
   }
 }
@@ -119,6 +127,7 @@ export const uploadMultipleImages = async (
 
 export const deleteImage = async (publicId: string): Promise<void> => {
   try {
+    assertCloudinaryConfig()
     const timestamp = Math.round(new Date().getTime() / 1000)
     const paramsToSign = {
       public_id: publicId,
@@ -149,7 +158,7 @@ export const deleteImage = async (publicId: string): Promise<void> => {
       throw new Error(data.error.message)
     }
   } catch (error) {
-    console.error('Error deleting image:', error)
+    notifyError('Error deleting image:', error)
     throw error
   }
 }

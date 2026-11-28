@@ -1,3 +1,4 @@
+import { notifyError } from '../../utils/notifications';
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
@@ -59,7 +60,7 @@ const CategoryCards = () => {
 
       setCategories(displayCats);
     } catch (error) {
-      console.error('Error fetching categories:', error);
+      notifyError('Error fetching categories:', error);
     } finally {
       setIsLoading(false);
     }

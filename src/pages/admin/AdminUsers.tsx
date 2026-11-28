@@ -1,3 +1,4 @@
+import { notifyError } from '../../utils/notifications';
 /* eslint-disable react-refresh/only-export-components, react-hooks/set-state-in-effect */
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { FiSearch, FiPhone, FiMapPin, FiCheck, FiX, FiPlus, FiTrash2, FiUser, FiMail, FiLock, FiChevronDown, FiCamera } from 'react-icons/fi';
@@ -87,7 +88,7 @@ const AdminUsers = () => {
       setUsers(data || []);
       setTotalCount(count || 0);
     } catch (error: unknown) {
-      console.error('Error fetching users:', error);
+      notifyError('Error fetching users:', error);
     } finally {
       setIsLoading(false);
     }
@@ -118,12 +119,12 @@ const AdminUsers = () => {
         if (pk) setSelectedCountry(pk);
         else if (formatted.length > 0) setSelectedCountry(formatted[0]);
       })
-      .catch((err) => console.error('Error fetching countries:', err));
+      .catch((err) => notifyError('Error fetching countries:', err));
 
     fetch('https://cdn.jsdelivr.net/gh/vueform/international-phone-masks@master/masks.json')
       .then((res) => res.json())
       .then((data) => setMasks(data))
-      .catch((err) => console.error('Error fetching phone masks:', err));
+      .catch((err) => notifyError('Error fetching phone masks:', err));
 
     // Close country dropdown when clicking outside
     const handleClickOutside = (event: MouseEvent) => {
@@ -143,7 +144,7 @@ const AdminUsers = () => {
       toast(`Customer ${!currentStatus ? 'verified' : 'unverified'} successfully!`, 'success');
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to update customer';
-      console.error('Error updating user:', error);
+      notifyError('Error updating user:', error);
       toast(errorMessage, 'error', 'Update Failed');
     }
   };
@@ -157,7 +158,7 @@ const AdminUsers = () => {
       toast('Customer deleted successfully!', 'success');
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to delete customer';
-      console.error('Error deleting customer:', error);
+      notifyError('Error deleting customer:', error);
       toast(errorMessage, 'error');
     }
   };
@@ -245,7 +246,7 @@ const AdminUsers = () => {
         fetchUsers();
       } catch (error: unknown) {
         const errorMessage = error instanceof Error ? error.message : 'Failed to create customer';
-        console.error('Error creating customer:', error);
+        notifyError('Error creating customer:', error);
         toast(errorMessage, 'error');
       }
     },

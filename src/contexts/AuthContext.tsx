@@ -1,3 +1,4 @@
+import { notifyError } from '../utils/notifications';
 /* eslint-disable react-refresh/only-export-components, react-hooks/set-state-in-effect */
 import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 import { useToast as useToastHook } from '../components/common/Toast';
@@ -40,7 +41,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
         setUser(parsed);
       } catch (error) {
-        console.error('Error parsing stored user:', error);
+        notifyError('Error parsing stored user:', error);
         localStorage.removeItem('user');
       }
     }

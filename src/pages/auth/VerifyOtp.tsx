@@ -1,3 +1,4 @@
+import { notifyError } from '../../utils/notifications';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -112,7 +113,7 @@ const VerifyOtp = () => {
       setTimer(120);
       setSuccess('A new verification code has been sent to your email.');
     } catch (err: any) {
-      console.error('Error resending OTP:', err);
+      notifyError('Error resending OTP:', err);
       setError(err.message || 'Failed to resend OTP.');
     } finally {
       setIsLoading(false);
@@ -186,7 +187,7 @@ const VerifyOtp = () => {
         }
       }, 3000);
     } catch (err: any) {
-      console.error('OTP Verification error:', err);
+      notifyError('OTP Verification error:', err);
       setError(err.message || 'Verification failed.');
     } finally {
       setIsLoading(false);

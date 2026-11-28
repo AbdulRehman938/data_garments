@@ -1,3 +1,4 @@
+import { notifyError } from '../utils/notifications';
 import { supabase } from './supabase';
 
 export const uploadProfileImage = async (file: File, userId: string): Promise<string | null> => {
@@ -11,7 +12,7 @@ export const uploadProfileImage = async (file: File, userId: string): Promise<st
       .upload(filePath, file);
 
     if (uploadError) {
-      console.error('Error uploading image:', uploadError);
+      notifyError('Error uploading image:', uploadError);
       throw uploadError;
     }
 
@@ -22,7 +23,7 @@ export const uploadProfileImage = async (file: File, userId: string): Promise<st
 
     return publicUrl;
   } catch (error) {
-    console.error('Error in uploadProfileImage:', error);
+    notifyError('Error in uploadProfileImage:', error);
     return null;
   }
 };
@@ -34,13 +35,13 @@ export const deleteProfileImage = async (filePath: string): Promise<boolean> => 
       .remove([filePath]);
 
     if (error) {
-      console.error('Error deleting image:', error);
+      notifyError('Error deleting image:', error);
       return false;
     }
 
     return true;
   } catch (error) {
-    console.error('Error in deleteProfileImage:', error);
+    notifyError('Error in deleteProfileImage:', error);
     return false;
   }
 };

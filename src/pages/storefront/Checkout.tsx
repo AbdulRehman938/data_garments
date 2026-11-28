@@ -1,3 +1,4 @@
+import { notifyError } from '../../utils/notifications';
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -153,7 +154,7 @@ const Checkout = () => {
           .in('id', productIds);
 
         if (error) {
-          console.error('Failed to fetch product details:', error);
+          notifyError('Failed to fetch product details:', error);
           setAvailableDeliveryOptions(DELIVERY_OPTIONS);
           return;
         }
@@ -166,7 +167,7 @@ const Checkout = () => {
           setAvailableDeliveryOptions([DELIVERY_OPTIONS[0]]);
         }
       } catch (error) {
-        console.error('Error fetching delivery options:', error);
+        notifyError('Error fetching delivery options:', error);
         setAvailableDeliveryOptions(DELIVERY_OPTIONS);
       }
     };
@@ -212,7 +213,7 @@ const Checkout = () => {
       }).join('\n');
 
       const message = [
-        `🛍️ *New Order — Data Garments*`,
+        `*New Order — Data Garments*`,
         ``,
         `*Customer Details*`,
         `Name: ${values.full_name}`,
@@ -228,7 +229,7 @@ const Checkout = () => {
         `*Products Total:* PKR ${cartTotal.toLocaleString()}`,
         `*Grand Total:* PKR ${grandTotal.toLocaleString()}`,
         ``,
-        `⚠️ Delivery charges (PKR ${deliveryCharge.toLocaleString()}) must be paid in advance.`,
+        `Delivery charges (PKR ${deliveryCharge.toLocaleString()}) must be paid in advance.`,
         `Remaining amount (PKR ${cartTotal.toLocaleString()}) will be collected via Cash on Delivery.`,
       ].filter((l) => l !== '').join('\n');
 
@@ -260,7 +261,7 @@ const Checkout = () => {
         });
 
       if (orderError) {
-        console.error('Supabase order error:', orderError);
+        notifyError('Supabase order error:', orderError);
         throw orderError;
       }
 
@@ -277,7 +278,7 @@ const Checkout = () => {
         .insert(orderItemsForDb);
 
       if (orderItemsError) {
-        console.error('Supabase order_items error:', orderItemsError);
+        notifyError('Supabase order_items error:', orderItemsError);
         // Don't throw here as the main order is already created
       }
 

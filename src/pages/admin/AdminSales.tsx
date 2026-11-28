@@ -1,3 +1,4 @@
+import { notifyError } from '../../utils/notifications';
 /* eslint-disable @typescript-eslint/no-explicit-any, react-hooks/set-state-in-effect, react-refresh/only-export-components */
 import { useState, useEffect, useCallback } from 'react';
 import { FiDollarSign, FiTrendingUp, FiShoppingBag, FiCalendar, FiClock } from 'react-icons/fi';
@@ -85,7 +86,7 @@ const AdminSales = () => {
 
       setSalesData({ totalRevenue, totalOrders, averageOrderValue, pendingOrders: pendingCount || 0, monthlyData, topProducts });
     } catch (err) {
-      console.error('Sales data error:', err);
+      notifyError('Sales data error:', err);
     } finally {
       setIsLoading(false);
     }

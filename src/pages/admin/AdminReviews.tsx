@@ -1,3 +1,4 @@
+import { notifyError } from '../../utils/notifications';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiSearch, FiStar, FiEye, FiX, FiTrash2 } from 'react-icons/fi';
@@ -81,7 +82,7 @@ const AdminReviews = () => {
       setReviews(data || []);
       setTotalCount(count || 0);
     } catch (err) {
-      console.error(err);
+      notifyError(err);
     } finally {
       setIsLoading(false);
     }

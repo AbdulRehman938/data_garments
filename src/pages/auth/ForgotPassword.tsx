@@ -1,3 +1,4 @@
+import { notifyError } from '../../utils/notifications';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -87,7 +88,7 @@ const ForgotPassword = () => {
           } 
         });
       } catch (error: any) {
-        console.error('Forgot password error:', error);
+        notifyError('Forgot password error:', error);
         setError('An error occurred. Please try again.');
       } finally {
         setIsLoading(false);

@@ -1,3 +1,4 @@
+import { notifyError } from '../../utils/notifications';
 import { useState, useEffect } from 'react';
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -72,7 +73,7 @@ const OrderHistoryContent = () => {
         if (error) throw error;
         setOrders(data || []);
       } catch (err) {
-        console.error('Error fetching orders:', err);
+        notifyError('Error fetching orders:', err);
       } finally {
         setIsLoading(false);
       }
@@ -598,7 +599,7 @@ const OrderHistoryContent = () => {
                     setPhotos([]);
                     setPhotoPreviews([]);
                   } catch (err) {
-                    console.error('Error submitting review:', err);
+                    notifyError('Error submitting review:', err);
                     toast('Failed to submit review. Please try again.', 'error', 'Error');
                   } finally {
                     setIsSubmittingReview(false);

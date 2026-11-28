@@ -1,3 +1,4 @@
+import { notifyError } from '../../utils/notifications';
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -72,7 +73,7 @@ const AdminAddProduct = () => {
       const { data, error } = await supabase.from('categories').select('id, name').not('name', 'ilike', '__SYSTEM_%');
       if (error) throw error;
       setCategories(data || []);
-    } catch (error) { console.error(error); }
+    } catch (error) { notifyError(error); }
   };
 
   const fetchServices = async () => {
@@ -80,7 +81,7 @@ const AdminAddProduct = () => {
       const { data, error } = await supabase.from('services').select('*').order('sort_order', { ascending: true });
       if (error) throw error;
       setServices(data || []);
-    } catch (error) { console.error(error); }
+    } catch (error) { notifyError(error); }
   };
 
   const formik = useFormik({

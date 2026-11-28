@@ -1,3 +1,4 @@
+import { notifyError } from '../utils/notifications';
 // Note: Sending emails via an API key directly from the frontend is not secure
 // for a production application as it exposes the API key to users.
 // This is done here for demonstration purposes based on the provided requirements.
@@ -46,13 +47,13 @@ export const sendOtpEmail = async (email: string, otp: string) => {
 
     if (!response.ok) {
       const errorData = await response.json();
-      console.error('Brevo API Error:', errorData);
+      notifyError('Brevo API Error:', errorData);
       throw new Error('Failed to send email');
     }
 
     return await response.json();
   } catch (error) {
-    console.error('Error sending OTP email:', error);
+    notifyError('Error sending OTP email:', error);
     throw error;
   }
 };

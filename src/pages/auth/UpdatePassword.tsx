@@ -1,3 +1,4 @@
+import { notifyError } from '../../utils/notifications';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState } from 'react';
 import { motion } from 'framer-motion';
@@ -64,7 +65,7 @@ const UpdatePassword = () => {
           navigate('/login');
         }, 2000);
       } catch (error: any) {
-        console.error('Password update error:', error);
+        notifyError('Password update error:', error);
         setError(error.message || 'Failed to update password. Please try again.');
       } finally {
         setIsLoading(false);

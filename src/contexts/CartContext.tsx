@@ -1,3 +1,4 @@
+import { notifyError } from '../utils/notifications';
 /* eslint-disable react-refresh/only-export-components, react-hooks/preserve-manual-memoization */
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
 
@@ -49,7 +50,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
       try {
         localStorage.setItem(CART_KEY, JSON.stringify(cartItems));
       } catch (e) {
-        console.error('Failed to save cart before unload:', e);
+        notifyError('Failed to save cart before unload:', e);
       }
     };
 

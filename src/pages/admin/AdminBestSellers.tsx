@@ -1,3 +1,4 @@
+import { notifyError } from '../../utils/notifications';
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { FiStar, FiCheck, FiAward, FiRefreshCw } from 'react-icons/fi';
@@ -95,7 +96,7 @@ const AdminBestSellers = () => {
 
       setProducts(withCounts);
     } catch (err) {
-      console.error(err);
+      notifyError(err);
     } finally {
       setIsLoading(false);
     }

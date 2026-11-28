@@ -1,3 +1,4 @@
+import { notifyError } from '../../utils/notifications';
 import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -129,7 +130,7 @@ const Shop = () => {
       const from = (currentPage - 1) * ITEMS_PER_PAGE;
       const to   = from + ITEMS_PER_PAGE - 1;
 
-      let query = supabase.from('products').select('*', { count: 'exact' });
+      let query = supabase.from('products').select('*', { count: 'exact' }).eq('is_active', true);
 
       if (activeCategoryId) query = query.eq('category_id', activeCategoryId);
       if (inStockOnly)      query = query.gt('stock', 0);
@@ -170,7 +171,7 @@ const Shop = () => {
       setProducts(withImages);
       setTotalCount(count || 0);
     } catch (err) {
-      console.error('Error fetching products:', err);
+      notifyError('Error fetching products:', err);
     } finally {
       setIsLoading(false);
     }

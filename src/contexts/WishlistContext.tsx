@@ -1,3 +1,4 @@
+import { notifyError } from '../utils/notifications';
 /* eslint-disable react-refresh/only-export-components, react-hooks/preserve-manual-memoization, react-hooks/set-state-in-effect */
 import { createContext, useContext, useState, useEffect, useCallback, useMemo, type ReactNode } from 'react';
 import { supabase } from '../services/supabase';
@@ -63,7 +64,7 @@ export const WishlistProvider = ({ children }: { children: ReactNode }) => {
       });
       setWishlistItems(items);
     } catch (err) {
-      console.error('Error fetching wishlist:', err);
+      notifyError('Error fetching wishlist:', err);
     } finally {
       setIsLoading(false);
     }
@@ -103,7 +104,7 @@ export const WishlistProvider = ({ children }: { children: ReactNode }) => {
       );
     } catch (err) {
       // Rollback on error
-      console.error('Error adding to wishlist:', err);
+      notifyError('Error adding to wishlist:', err);
       setWishlistItems((prev) => prev.filter((i) => i.id !== tempItem.id));
     }
   }, [user?.id]);
@@ -121,7 +122,7 @@ export const WishlistProvider = ({ children }: { children: ReactNode }) => {
         .eq('product_id', productId);
       if (error) throw error;
     } catch (err) {
-      console.error('Error removing from wishlist:', err);
+      notifyError('Error removing from wishlist:', err);
       // Rollback
       if (removed) setWishlistItems((prev) => [removed, ...prev]);
     }

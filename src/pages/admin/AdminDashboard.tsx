@@ -1,3 +1,4 @@
+import { notifyError } from '../../utils/notifications';
 /* eslint-disable @typescript-eslint/no-explicit-any, react-hooks/set-state-in-effect, react-refresh/only-export-components */
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -119,7 +120,7 @@ const AdminDashboard = () => {
       setLowStockThresholds(thresholds);
       await setCache(cacheKey, thresholds);
     } catch (err) {
-      console.error('Fetch thresholds error:', err);
+      notifyError('Fetch thresholds error:', err);
     } finally {
       fetchLowStock();
     }
@@ -181,7 +182,7 @@ const AdminDashboard = () => {
       setStats(newStats);
       await setCache(cacheKey, newStats);
     } catch (err) {
-      console.error('Stats error:', err);
+      notifyError('Stats error:', err);
     }
   };
 
@@ -212,7 +213,7 @@ const AdminDashboard = () => {
       setLowStock(filtered);
       await setCache(cacheKey, filtered);
     } catch (err) {
-      console.error('Low stock error:', err);
+      notifyError('Low stock error:', err);
     }
   };
 
@@ -327,7 +328,7 @@ const AdminDashboard = () => {
       
       await setCache(cacheKey, { monthlyData: monthly, statusData: statusArray, topSellingProducts: topSellingArray });
     } catch (err) {
-      console.error('Chart data error:', err);
+      notifyError('Chart data error:', err);
     }
   };
 
@@ -868,7 +869,7 @@ const RecentOrders = () => {
         setOrders(data || []);
         await setCache(cacheKey, data || []);
       } catch (e) {
-        console.error('Error loading recent orders:', e);
+        notifyError('Error loading recent orders:', e);
       } finally {
         setIsLoading(false);
       }

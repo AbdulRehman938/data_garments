@@ -1,3 +1,4 @@
+import { notifyError } from '../../utils/notifications';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -78,7 +79,7 @@ const BestSellers = () => {
 
       setProducts([...pinned, ...auto].slice(0, 8));
     } catch (err) {
-      console.error('BestSellers fetch error:', err);
+      notifyError('BestSellers fetch error:', err);
     } finally {
       setIsLoading(false);
     }

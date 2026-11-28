@@ -1,10 +1,11 @@
+import type { ReactNode } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { FiHeart, FiShoppingBag, FiX, FiArrowRight } from 'react-icons/fi';
 import { Link } from 'react-router-dom';
 import { useWishlist } from '../../contexts/WishlistContext';
 import { useCart } from '../../contexts/CartContext';
 
-const WishlistContent = () => {
+const WishlistContent = (): ReactNode => {
   const { wishlistItems, isLoading, removeFromWishlist } = useWishlist();
   const { addToCart, openCart } = useCart();
 

@@ -1,3 +1,4 @@
+import { notifyError } from '../../utils/notifications';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -82,7 +83,7 @@ const Signup = () => {
         }
       })
       .catch((err) => {
-        console.error("Error fetching countries:", err);
+        notifyError("Error fetching countries:", err);
       });
 
     // 2. Fetch phone input masks dynamically from the vueform jsDelivr CDN endpoint
@@ -94,7 +95,7 @@ const Signup = () => {
         setMasks(data);
       })
       .catch((err) => {
-        console.error("Error fetching phone masks:", err);
+        notifyError("Error fetching phone masks:", err);
       });
   }, []);
 
@@ -195,7 +196,7 @@ const Signup = () => {
           .eq("email", values.email);
 
         if (checkError) {
-          console.error("Error checking existing user:", checkError);
+          notifyError("Error checking existing user:", checkError);
         }
 
         if (existingUsers && existingUsers.length > 0) {
@@ -256,14 +257,14 @@ const Signup = () => {
         try {
           await sendOtpEmail(values.email, otp);
         } catch (emailError: any) {
-          console.error(
+          notifyError(
             "Failed to send OTP email, cleaning up user:",
             emailError,
           );
           try {
             await supabase.from("users").delete().eq("id", newUser.id);
           } catch (cleanupError) {
-            console.error(
+            notifyError(
               "Failed to cleanup user after email failure:",
               cleanupError,
             );
@@ -275,7 +276,7 @@ const Signup = () => {
 
         navigate("/verify-otp", { state: { email: values.email } });
       } catch (error: any) {
-        console.error("Signup error:", error);
+        notifyError("Signup error:", error);
         setSubmitError(error.message || "An error occurred during signup.");
       } finally {
         setIsLoading(false);

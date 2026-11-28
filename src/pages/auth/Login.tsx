@@ -1,3 +1,4 @@
+import { notifyError } from '../../utils/notifications';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { FiMail, FiLock, FiEye, FiEyeOff, FiArrowRight } from 'react-icons/fi';
@@ -7,9 +8,11 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { supabase } from '../../services/supabase';
 import { verifyPassword } from '../../utils/password';
+import { useToast } from '../../components/common/Toast';
 
 const Login = () => {
   const { login } = useAuth();
+  const { toast } = useToast();
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [loginType, setLoginType] = useState<'email' | 'username'>('email');
@@ -45,24 +48,25 @@ const Login = () => {
           .single();
 
         if (error || !user) {
-          formik.setStatus('Invalid credentials. Please check your details and try again.');
+          toast('The email or username was not found. Check your details and try again.', 'error', 'Login Failed');
           return;
         }
 
         // Verify password
         if (!user.password) {
-          formik.setStatus('Please reset your password. Visit Forgot Password to continue.');
+          toast('This account does not have a usable password. Reset your password to continue.', 'error', 'Password Required');
           return;
         }
 
         const isPasswordValid = await verifyPassword(values.password, user.password);
         
         if (!isPasswordValid) {
-          formik.setStatus('Invalid credentials. Please check your details and try again.');
+          toast('The password is incorrect. Check it and try again.', 'error', 'Login Failed');
           return;
         }
 
         if (!user.is_verified) {
+          toast('Verify your email address before signing in.', 'warning', 'Email Verification Required');
           formik.setStatus('Your email is not verified. Please verify your email to continue.');
           setUnverifiedEmail(user.email);
           return;
@@ -87,8 +91,8 @@ const Login = () => {
           navigate('/');
         }
       } catch (error) {
-        console.error('Login error:', error);
-        formik.setStatus('An error occurred. Please try again.');
+        notifyError('Login error:', error);
+        toast('We could not sign you in. Please try again shortly.', 'error', 'Login Error');
       }
     },
   });
@@ -224,7 +228,6 @@ const Login = () => {
           {/* Status error (replaces alert) */}
           {formik.status && (
             <div className="flex flex-col items-center gap-2 px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-600 font-sans">
-              <span className="shrink-0">⚠️</span>
               {formik.status}
               {unverifiedEmail && (
                 <Link

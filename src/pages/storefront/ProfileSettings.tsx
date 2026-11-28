@@ -1,3 +1,4 @@
+import { notifyError } from '../../utils/notifications';
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiUser, FiMail, FiPhone, FiMapPin, FiCamera, FiArrowLeft, FiSave, FiHeart, FiShoppingBag } from 'react-icons/fi';
@@ -100,7 +101,7 @@ const ProfileSettings = () => {
           setPreviewUrl(userData.profile_pic_url || null);
         }
       } catch (error) {
-        console.error('Error fetching user data:', error);
+        notifyError('Error fetching user data:', error);
       }
     };
 
@@ -133,12 +134,12 @@ const ProfileSettings = () => {
         if (pk) setSelectedCountry(pk);
         else if (formatted.length > 0) setSelectedCountry(formatted[0]);
       })
-      .catch((err) => console.error('Error fetching countries:', err));
+      .catch((err) => notifyError('Error fetching countries:', err));
 
     fetch('https://cdn.jsdelivr.net/gh/vueform/international-phone-masks@master/masks.json')
       .then((res) => res.json())
       .then((data) => setMasks(data))
-      .catch((err) => console.error('Error fetching phone masks:', err));
+      .catch((err) => notifyError('Error fetching phone masks:', err));
   }, []);
 
   // Close dropdown on click outside
@@ -254,7 +255,7 @@ const ProfileSettings = () => {
         // Clear success message after 3 seconds
         setTimeout(() => setSaveSuccess(null), 3000);
       } catch (error: any) {
-        console.error('Error updating profile:', error);
+        notifyError('Error updating profile:', error);
         setSaveError(error.message || 'Failed to update profile');
       } finally {
         setIsLoading(false);

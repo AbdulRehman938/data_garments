@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useState, useCallback, type ReactNode } from 'react';
+import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiCheckCircle, FiAlertCircle, FiInfo, FiX, FiAlertTriangle } from 'react-icons/fi';
 
@@ -49,6 +49,16 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
     setToasts((prev) => [...prev, { id, type, message, title }]);
     setTimeout(() => setToasts((prev) => prev.filter((t) => t.id !== id)), 4000);
   }, []);
+
+  useEffect(() => {
+    const handleAppError = (event: Event) => {
+      const message = (event as CustomEvent<{ context?: string }>).detail?.context;
+      toast('Something went wrong. Please try again.', 'error', message || 'Request Failed');
+    };
+
+    window.addEventListener('app:error', handleAppError);
+    return () => window.removeEventListener('app:error', handleAppError);
+  }, [toast]);
 
   const dismiss = (id: string) => setToasts((prev) => prev.filter((t) => t.id !== id));
 
