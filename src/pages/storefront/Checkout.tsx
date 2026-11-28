@@ -151,6 +151,7 @@ const Checkout = () => {
         const { data: products, error } = await supabase
           .from('products')
           .select('id, express_delivery_available')
+          .eq('is_active', true)
           .in('id', productIds);
 
         if (error) {

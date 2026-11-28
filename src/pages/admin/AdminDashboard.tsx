@@ -197,7 +197,7 @@ const AdminDashboard = () => {
       
       const { data: products } = await supabase
         .from('products')
-        .select('id, name, stock, category_id')
+        .select('id, name, stock, category_id, product_images(id, image_url, order_index)')
         .gt('stock', 0)
         .order('stock', { ascending: true })
         .limit(100); // Limit to 100 for optimization
@@ -266,7 +266,7 @@ const AdminDashboard = () => {
         
         supabase
           .from('order_items')
-          .select('quantity, product_id, products!inner(name), orders!inner(created_at)')
+          .select('quantity, product_id, price_at_order, products(name), orders!inner(created_at)')
           .gte('orders.created_at', dateFilter.gte)
           .lte('orders.created_at', dateFilter.lte),
       ]);
@@ -312,7 +312,7 @@ const AdminDashboard = () => {
       // Process top selling products
       const productSales: Record<string, { name: string; quantity: number; revenue: number }> = {};
       (topProducts.data || []).forEach((item: any) => {
-        const productId = item.product_id;
+        const productId = item.product_id || 'discontinued';
         const productName = item.products?.name || 'Unknown';
         if (!productSales[productId]) {
           productSales[productId] = { name: productName, quantity: 0, revenue: 0 };
@@ -447,7 +447,7 @@ const AdminDashboard = () => {
           </div>
         </header>
 
-        <main className="p-4 md:p-6">
+        <main className="p-4 md:p-6 pt-10 md:pt-1">
           {isDashboard ? (
             <motion.div
               initial={{ opacity: 0, y: 20 }}

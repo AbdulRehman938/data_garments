@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../services/supabase';
+import OptimizedImage from '../common/OptimizedImage';
 
 const SYSTEM_SETTINGS_KEY = '__SYSTEM_SETTINGS__';
 
@@ -120,7 +121,7 @@ const CategoryCards = () => {
               {/* Image */}
               <div className="relative aspect-3/4 w-full overflow-hidden bg-bg-silk-glow/20">
                 {category.image_url ? (
-                  <img
+                  <OptimizedImage
                     src={category.image_url}
                     alt={category.name}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"

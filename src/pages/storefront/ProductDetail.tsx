@@ -12,6 +12,7 @@ import { supabase } from '../../services/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCart } from '../../contexts/CartContext';
 import { useWishlist } from '../../contexts/WishlistContext';
+import { getProductImages } from '../../utils/image';
 
 /* ─── Icon map for dynamic service badges ─── */
 import type { IconType } from 'react-icons';
@@ -51,6 +52,7 @@ interface Product {
   stock: number;
   created_at: string;
   details?: string | null;
+  product_images?: ProductImage[];
 }
 
 interface Category {
@@ -128,11 +130,12 @@ const ProductDetail = () => {
     setIsLoading(true);
     try {
       const { data: productData, error: productError } = await supabase
-        .from('products').select('*').eq('id', id).single();
+        .from('products').select('*, product_images(id, image_url, order_index)').eq('id', id).eq('is_active', true).single();
       if (productError) throw productError;
 
       setProduct(productData);
-      if (productData.image_url) setActiveImage(productData.image_url);
+      const productImageUrls = getProductImages(productData);
+      if (productImageUrls[0]) setActiveImage(productImageUrls[0]);
 
       // Parse stored details
       let parsedDetails: ProductDetails = {};
@@ -147,11 +150,8 @@ const ProductDetail = () => {
         } catch { /* ignore malformed */ }
       }
 
-      const { data: imagesData } = await supabase
-        .from('product_images').select('*').eq('product_id', id)
-        .order('order_index', { ascending: true });
-      setImages(imagesData || []);
-      if (imagesData?.length && !productData.image_url) setActiveImage(imagesData[0].image_url);
+      const imagesData = productData.product_images || [];
+      setImages(imagesData);
 
       if (productData.category_id) {
         const { data: catData } = await supabase
@@ -247,10 +247,7 @@ const ProductDetail = () => {
 
   if (!product) return null;
 
-  const allImages = [
-    ...(product.image_url ? [{ id: 'cover', image_url: product.image_url }] : []),
-    ...images.filter((img) => img.image_url !== product.image_url),
-  ];
+  const allImages = getProductImages({ ...product, product_images: images }).map((image_url, index) => ({ id: `image-${index}`, image_url }));
 
   const availableSizes  = details.sizes?.length  ? details.sizes  : ['XS', 'S', 'M', 'L', 'XL'];
   const availableColors = details.colors?.length ? details.colors : [];
@@ -280,7 +277,7 @@ const ProductDetail = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 bg-white p-5 md:p-10 rounded-4xl border border-logo-rose/10 shadow-[0_10px_40px_rgba(210,150,158,0.06)]">
 
           {/* ── Left: Gallery ── */}
-          <div className="lg:col-span-7 flex flex-col lg:flex-row gap-4">
+          <div className="lg:col-span-7 flex flex-col lg:flex-row items-start gap-4">
             {/* Desktop vertical thumbnails */}
             {allImages.length > 1 && (
               <div className="hidden lg:flex flex-col gap-3 overflow-y-auto max-h-[70vh] shrink-0">
@@ -298,7 +295,7 @@ const ProductDetail = () => {
             )}
 
             {/* Main image */}
-            <div className="relative rounded-[1.75rem] overflow-hidden bg-bg-silk-glow/20 border border-logo-rose/10 flex items-center justify-center flex-1 min-w-0">
+            <div className="relative w-fit max-w-full h-fit rounded-[1.75rem] overflow-hidden bg-bg-silk-glow/20 border border-logo-rose/10 flex items-center justify-center min-w-0">
               {activeImage ? (
                 <motion.img
                   key={activeImage}
@@ -307,7 +304,7 @@ const ProductDetail = () => {
                   transition={{ duration: 0.3 }}
                   src={activeImage}
                   alt={product.name}
-                  className="max-w-full max-h-[70vh] object-contain transition-transform duration-500 hover:scale-105"
+                  className="block w-auto max-w-full h-auto max-h-[70vh] object-contain transition-transform duration-500 hover:scale-105"
                 />
               ) : (
                 <div className="w-full h-full flex flex-col items-center justify-center text-logo-black/30">

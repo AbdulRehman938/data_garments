@@ -50,8 +50,15 @@ const AdminBestSellers = () => {
       // Fetch all products
       const { data: prods } = await supabase
         .from('products')
-        .select('id, name, price, image_url')
+        .select('id, name, price, image_url, product_images(id, image_url, order_index)')
+        .eq('is_active', true)
         .order('name', { ascending: true });
+
+      const availableProductIds = new Set((prods || []).map((product) => product.id));
+      const availablePinnedIds = pinnedIds.filter((id) => availableProductIds.has(id));
+      if (availablePinnedIds.length !== pinnedIds.length) {
+        setPinnedIds(availablePinnedIds);
+      }
 
       // Fetch order counts
       const { data: orderItems } = await supabase

@@ -1,35 +1,39 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createBrowserRouter } from 'react-router-dom';
-import { 
-  HomePage, 
-  Login, 
-  Signup, 
-  VerifyOtp, 
-  ForgotPassword, 
-  UpdatePassword,
-  ProfileSettings, 
-  NotFound, 
-  Shop, 
-  ProductDetail 
-} from '../pages';
-import AdminDashboard from '../pages/admin/AdminDashboard';
-import AdminCategories from '../pages/admin/AdminCategories';
-import AdminProducts from '../pages/admin/AdminProducts';
-import AdminAddProduct from '../pages/admin/AdminAddProduct';
-import AdminUsers from '../pages/admin/AdminUsers';
-import AdminSales from '../pages/admin/AdminSales';
-import AdminBulkUpload from '../pages/admin/AdminBulkUpload';
-import AdminServices from '../pages/admin/AdminServices';
-import AdminOrders from '../pages/admin/AdminOrders';
-import AdminBestSellers from '../pages/admin/AdminBestSellers';
-import AdminReviews from '../pages/admin/AdminReviews';
-import Checkout from '../pages/storefront/Checkout';
-import About from '../pages/storefront/About';
-import Contact from '../pages/storefront/Contact';
-import Privacy from '../pages/storefront/Privacy';
-import Terms from '../pages/storefront/Terms';
+import { lazy, Suspense, type ReactNode } from 'react';
 import StoreLayout from '../layouts/StoreLayout';
 import AuthLayout from '../layouts/AuthLayout';
+import { Skeleton } from '../components/common/Skeleton';
+
+const HomePage = lazy(() => import('../pages').then((module) => ({ default: module.HomePage })));
+const Login = lazy(() => import('../pages/auth/Login'));
+const Signup = lazy(() => import('../pages/auth/Signup'));
+const VerifyOtp = lazy(() => import('../pages/auth/VerifyOtp'));
+const ForgotPassword = lazy(() => import('../pages/auth/ForgotPassword'));
+const UpdatePassword = lazy(() => import('../pages/auth/UpdatePassword'));
+const ProfileSettings = lazy(() => import('../pages/storefront/ProfileSettings'));
+const NotFound = lazy(() => import('../pages/storefront/NotFound'));
+const Shop = lazy(() => import('../pages/storefront/Shop'));
+const ProductDetail = lazy(() => import('../pages/storefront/ProductDetail'));
+const Checkout = lazy(() => import('../pages/storefront/Checkout'));
+const About = lazy(() => import('../pages/storefront/About'));
+const Contact = lazy(() => import('../pages/storefront/Contact'));
+const Privacy = lazy(() => import('../pages/storefront/Privacy'));
+const Terms = lazy(() => import('../pages/storefront/Terms'));
+const AdminDashboard = lazy(() => import('../pages/admin/AdminDashboard'));
+const AdminCategories = lazy(() => import('../pages/admin/AdminCategories'));
+const AdminProducts = lazy(() => import('../pages/admin/AdminProducts'));
+const AdminAddProduct = lazy(() => import('../pages/admin/AdminAddProduct'));
+const AdminUsers = lazy(() => import('../pages/admin/AdminUsers'));
+const AdminSales = lazy(() => import('../pages/admin/AdminSales'));
+const AdminBulkUpload = lazy(() => import('../pages/admin/AdminBulkUpload'));
+const AdminServices = lazy(() => import('../pages/admin/AdminServices'));
+const AdminOrders = lazy(() => import('../pages/admin/AdminOrders'));
+const AdminBestSellers = lazy(() => import('../pages/admin/AdminBestSellers'));
+const AdminReviews = lazy(() => import('../pages/admin/AdminReviews'));
+
+const PageFallback = () => <Skeleton className="min-h-screen w-full" />;
+const page = (element: ReactNode) => <Suspense fallback={<PageFallback />}>{element}</Suspense>;
 
 export const router = createBrowserRouter([
   /* ── Public routes with Header + Footer ── */
@@ -37,72 +41,72 @@ export const router = createBrowserRouter([
     path: '/',
     element: <StoreLayout />,
     children: [
-      { index: true, element: <HomePage /> },
-      { path: 'shop', element: <Shop /> },
-      { path: 'product/:id', element: <ProductDetail /> },
-      { path: 'checkout', element: <Checkout /> },
-      { path: 'about', element: <About /> },
-      { path: 'contact', element: <Contact /> },
-      { path: 'privacy', element: <Privacy /> },
-      { path: 'terms', element: <Terms /> },
-      { path: 'lookbook', element: <Shop /> },
+      { index: true, element: page(<HomePage />) },
+      { path: 'shop', element: page(<Shop />) },
+      { path: 'product/:id', element: page(<ProductDetail />) },
+      { path: 'checkout', element: page(<Checkout />) },
+      { path: 'about', element: page(<About />) },
+      { path: 'contact', element: page(<Contact />) },
+      { path: 'privacy', element: page(<Privacy />) },
+      { path: 'terms', element: page(<Terms />) },
+      { path: 'lookbook', element: page(<Shop />) },
     ],
   },
 
   /* ── Auth routes (Header only, centered content) ── */
   {
     path: '/login',
-    element: <AuthLayout><Login /></AuthLayout>,
+    element: <AuthLayout>{page(<Login />)}</AuthLayout>,
   },
   {
     path: '/signup',
-    element: <AuthLayout><Signup /></AuthLayout>,
+    element: <AuthLayout>{page(<Signup />)}</AuthLayout>,
   },
   {
     path: '/verify-otp',
-    element: <AuthLayout><VerifyOtp /></AuthLayout>,
+    element: <AuthLayout>{page(<VerifyOtp />)}</AuthLayout>,
   },
   {
     path: '/forgot-password',
-    element: <AuthLayout><ForgotPassword /></AuthLayout>,
+    element: <AuthLayout>{page(<ForgotPassword />)}</AuthLayout>,
   },
   {
     path: '/update-password',
-    element: <AuthLayout><UpdatePassword /></AuthLayout>,
+    element: <AuthLayout>{page(<UpdatePassword />)}</AuthLayout>,
   },
   {
     path: '/profile-settings',
-    element: <AuthLayout><ProfileSettings /></AuthLayout>,
+    element: <AuthLayout>{page(<ProfileSettings />)}</AuthLayout>,
   },
   {
     path: '/wishlist',
-    element: <AuthLayout><ProfileSettings /></AuthLayout>,
+    element: <AuthLayout>{page(<ProfileSettings />)}</AuthLayout>,
   },
   {
     path: '/order-history',
-    element: <AuthLayout><ProfileSettings /></AuthLayout>,
+    element: <AuthLayout>{page(<ProfileSettings />)}</AuthLayout>,
   },
 
   /* ── Admin routes ── */
   {
     path: '/admin',
-    element: <AdminDashboard />,
+    element: page(<AdminDashboard />),
     children: [
-      { index: true, element: <AdminDashboard /> },
-      { path: 'dashboard', element: <AdminDashboard /> },
-      { path: 'categories', element: <AdminCategories /> },
-      { path: 'products', element: <AdminProducts /> },
-      { path: 'products/add', element: <AdminAddProduct /> },
-      { path: 'bulk-upload', element: <AdminBulkUpload /> },
-      { path: 'services', element: <AdminServices /> },
-      { path: 'orders', element: <AdminOrders /> },
-      { path: 'reviews', element: <AdminReviews /> },
-      { path: 'best-sellers', element: <AdminBestSellers /> },
-      { path: 'users', element: <AdminUsers /> },
-      { path: 'sales', element: <AdminSales /> },
-      { path: 'profile-settings', element: <ProfileSettings /> },
+      { index: true, element: page(<AdminDashboard />) },
+      { path: 'dashboard', element: page(<AdminDashboard />) },
+      { path: 'categories', element: page(<AdminCategories />) },
+      { path: 'products', element: page(<AdminProducts />) },
+      { path: 'products/add', element: page(<AdminAddProduct />) },
+      { path: 'bulk-upload', element: page(<AdminBulkUpload />) },
+      { path: 'services', element: page(<AdminServices />) },
+      { path: 'orders', element: page(<AdminOrders />) },
+      { path: 'reviews', element: page(<AdminReviews />) },
+      { path: 'best-sellers', element: page(<AdminBestSellers />) },
+      { path: 'users', element: page(<AdminUsers />) },
+      { path: 'sales', element: page(<AdminSales />) },
+      { path: 'profile-settings', element: page(<ProfileSettings />) },
     ],
   },
 
-  { path: '*', element: <NotFound /> },
+  { path: '*', element: page(<NotFound />) },
 ]);

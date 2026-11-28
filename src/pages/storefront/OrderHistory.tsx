@@ -5,14 +5,16 @@ import { motion } from 'framer-motion';
 import { FiArrowLeft, FiPackage, FiTruck, FiCheck, FiXCircle, FiClock, FiShoppingBag, FiEye, FiUser, FiHeart } from 'react-icons/fi';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../services/supabase';
+import { markDiscontinuedItems } from '../../utils/orderHistory';
 
 interface OrderItem {
-  product_id: string;
+  product_id: string | null;
   name: string;
   price: number;
   quantity: number;
   size?: string;
   color?: string;
+  is_discontinued?: boolean;
 }
 
 interface Order {
@@ -61,7 +63,11 @@ const OrderHistory = () => {
           .order('created_at', { ascending: false });
 
         if (error) throw error;
-        setOrders(data || []);
+        const ordersWithStatus = await Promise.all((data || []).map(async (order) => ({
+          ...order,
+          items: await markDiscontinuedItems(order.items || []),
+        })));
+        setOrders(ordersWithStatus);
       } catch (err) {
         notifyError('Error fetching orders:', err);
       } finally {
@@ -224,6 +230,7 @@ const OrderHistory = () => {
                               <div className="flex-1 min-w-0">
                                 <p className="font-sans text-sm font-semibold text-logo-black truncate">
                                   {item.name}
+                                  {item.is_discontinued && <span className="ml-2 inline-flex rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-bold text-gray-600">Discontinued</span>}
                                 </p>
                                 <div className="flex flex-wrap gap-2 mt-1">
                                   {item.size && (

@@ -79,6 +79,12 @@ const productEditSchema = Yup.object({
   trouser_fabric: Yup.string().optional(),
 });
 
+const numericInputProps = {
+  onKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (['e', 'E', '+', '-'].includes(event.key)) event.preventDefault();
+  },
+};
+
 const AdminProducts = () => {
   const navigate = useNavigate();
   const { toast, confirm } = useToast();
@@ -113,7 +119,8 @@ const AdminProducts = () => {
 
       const { data: productsData, error: productsError, count } = await supabase
         .from('products')
-        .select('*', { count: 'exact' })
+        .select('*, product_images(id, image_url, order_index)', { count: 'exact' })
+        .eq('is_active', true)
         .order('created_at', { ascending: false })
         .range(from, to);
 
@@ -180,10 +187,19 @@ const AdminProducts = () => {
     },
     validationSchema: productEditSchema,
     enableReinitialize: true,
+    validateOnMount: true,
     onSubmit: async (values, { resetForm }) => {
       setImageError('');
-      if (selectedFiles.length < 2) { setImageError('Please select at least 2 images'); return; }
-      if (selectedFiles.length > 5) { setImageError('Maximum 5 images allowed'); return; }
+      if (selectedFiles.length < 2) {
+        setImageError('Please select at least 2 images before saving.');
+        toast('Select at least 2 product images before saving.', 'warning', 'Images Required');
+        return;
+      }
+      if (selectedFiles.length > 5) {
+        setImageError('Maximum 5 images allowed.');
+        toast('You can upload a maximum of 5 product images.', 'warning', 'Too Many Images');
+        return;
+      }
 
       setIsUploading(true);
       try {
@@ -278,7 +294,7 @@ const AdminProducts = () => {
   const handleDelete = async (id: string) => {
     const ok = await confirm({
       title: 'Remove Product',
-      message: 'This product will be removed from the storefront while order history is preserved.',
+      message: 'This permanently deletes the product. Historical order items will remain and be marked Discontinued.',
       confirmLabel: 'Remove',
       cancelLabel: 'Cancel',
       danger: true,
@@ -297,12 +313,25 @@ const AdminProducts = () => {
         }
       }
 
+      const { error: imagesDeleteError } = await supabase
+        .from('product_images')
+        .delete()
+        .eq('product_id', id);
+      if (imagesDeleteError) throw imagesDeleteError;
+
+      // Wishlist entries are disposable references and must not block a hard delete.
+      const { error: wishlistDeleteError } = await supabase
+        .from('wishlist')
+        .delete()
+        .eq('product_id', id);
+      if (wishlistDeleteError) throw wishlistDeleteError;
+
       const { error } = await supabase
         .from('products')
-        .update({ is_active: false })
+        .delete()
         .eq('id', id);
       if (error) throw error;
-      toast('The product was removed from the storefront and order history was preserved.', 'success', 'Product Removed');
+      toast('The product was permanently deleted. Historical orders were preserved as Discontinued.', 'success', 'Product Deleted');
       fetchProducts();
     } catch (error: any) {
       notifyError('Error deleting product:', error);
@@ -509,7 +538,28 @@ const AdminProducts = () => {
             <h2 className="font-serif text-2xl text-logo-black mb-4">
               {editingProduct ? 'Edit Product' : 'Add Product'}
             </h2>
-            <form onSubmit={editFormik.handleSubmit} className="space-y-4">
+            <form
+              onSubmit={async (event) => {
+                event.preventDefault();
+                const errors = await editFormik.validateForm();
+                const invalidFields = Object.keys(errors);
+
+                if (invalidFields.length > 0) {
+                  await editFormik.setTouched(
+                    Object.fromEntries(invalidFields.map((field) => [field, true]))
+                  );
+                  toast(
+                    `Please correct: ${invalidFields.join(', ')}.`,
+                    'warning',
+                    'Check Product Details'
+                  );
+                  return;
+                }
+
+                await editFormik.submitForm();
+              }}
+              className="space-y-4"
+            >
               {/* Name */}
               <div>
                 <label className="block text-sm font-medium text-logo-black mb-1">Name *</label>
@@ -561,8 +611,9 @@ const AdminProducts = () => {
                       min="1"
                       max="9999999"
                       value={editFormik.values.price}
-                      onChange={editFormik.handleChange}
+                      onChange={(event) => editFormik.setFieldValue('price', event.target.value.replace(/\D/g, ''))}
                       onBlur={editFormik.handleBlur}
+                      {...numericInputProps}
                       placeholder="0"
                       className={`w-full pl-12 pr-3 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-logo-rose/20 text-sm ${editFormik.touched.price && editFormik.errors.price ? 'border-red-400' : 'border-logo-rose/20 focus:border-logo-rose'}`}
                     />
@@ -579,8 +630,9 @@ const AdminProducts = () => {
                     min="0"
                     max="99999"
                     value={editFormik.values.stock}
-                    onChange={editFormik.handleChange}
+                    onChange={(event) => editFormik.setFieldValue('stock', event.target.value.replace(/\D/g, ''))}
                     onBlur={editFormik.handleBlur}
+                    {...numericInputProps}
                     placeholder="0"
                     className={`w-full px-4 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-logo-rose/20 text-sm ${editFormik.touched.stock && editFormik.errors.stock ? 'border-red-400' : 'border-logo-rose/20 focus:border-logo-rose'}`}
                   />
@@ -709,7 +761,21 @@ const AdminProducts = () => {
               <div className="flex gap-3 pt-2">
                 <button type="button" onClick={() => { setIsModalOpen(false); editFormik.resetForm(); setImageError(''); }}
                   className="flex-1 py-2 border border-logo-rose/20 rounded-xl hover:bg-logo-rose/10 transition-colors text-sm cursor-pointer">Cancel</button>
-                <button type="submit" disabled={isUploading}
+                <button
+                  type="submit"
+                  disabled={isUploading}
+                  onClick={() => {
+                    if (!editFormik.isValid) {
+                      editFormik.setTouched({
+                        name: true,
+                        description: true,
+                        price: true,
+                        stock: true,
+                        category_id: true,
+                      });
+                      toast('Complete the highlighted required fields before saving.', 'warning', 'Check Product Details');
+                    }
+                  }}
                   className="flex-1 py-2 bg-action-bordeaux text-white rounded-xl hover:bg-logo-black transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
                   {isUploading ? 'Uploading...' : editingProduct ? 'Update' : 'Create'}
                 </button>

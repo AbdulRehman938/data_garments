@@ -6,6 +6,7 @@ import { FiShoppingBag, FiCheckCircle, FiImage } from 'react-icons/fi';
 import { supabase } from '../../services/supabase';
 import { useCart } from '../../contexts/CartContext';
 import { useAuth } from '../../contexts/AuthContext';
+import { getProductImage } from '../../utils/image';
 
 const SYSTEM_BEST_SELLERS_KEY = '__SYSTEM_BEST_SELLERS__';
 
@@ -16,6 +17,7 @@ interface Product {
   image_url: string | null;
   stock: number;
   order_count?: number;
+  product_images?: { id: string; image_url: string; order_index: number }[];
 }
 
 const BestSellers = () => {
@@ -52,8 +54,9 @@ const BestSellers = () => {
       if (pinnedIds.length > 0) {
         const { data } = await supabase
           .from('products')
-          .select('id, name, price, image_url, stock')
+          .select('id, name, price, image_url, stock, product_images(id, image_url, order_index)')
           .in('id', pinnedIds)
+          .eq('is_active', true)
           .gt('stock', 0);
         if (data) {
           pinned = pinnedIds
@@ -67,9 +70,10 @@ const BestSellers = () => {
       if (autoSlots > 0) {
         const { data: recentProds } = await supabase
           .from('products')
-          .select('id, name, price, image_url, stock')
+          .select('id, name, price, image_url, stock, product_images(id, image_url, order_index)')
           .not('name', 'ilike', '__SYSTEM_%')
           .not('id', 'in', `(${[...allIds].join(',') || 'null'})`)
+          .eq('is_active', true)
           .gt('stock', 0)
           .order('created_at', { ascending: false })
           .limit(autoSlots);
@@ -93,7 +97,7 @@ const BestSellers = () => {
     e.preventDefault();
     e.stopPropagation();
     if (!isAuthenticated) { setShowAuthModal(true); return; }
-    addToCart({ id: product.id, name: product.name, price: product.price, image_url: product.image_url });
+    addToCart({ id: product.id, name: product.name, price: product.price, image_url: getProductImage(product) || null });
     openCart();
     setCartId(product.id);
     setTimeout(() => setCartId(null), 2000);
@@ -143,8 +147,8 @@ const BestSellers = () => {
             <Link to={`/product/${product.id}`} className="block group">
               <div className="bg-white rounded-2xl overflow-hidden border border-logo-rose/10 hover:border-logo-rose/25 hover:shadow-[0_10px_28px_rgba(210,150,158,0.09)] transition-all duration-300">
                 <div className="relative aspect-4/5 overflow-hidden bg-bg-silk-glow/30">
-                  {product.image_url ? (
-                    <img src={product.image_url} alt={product.name}
+                  {getProductImage(product) ? (
+                    <img src={getProductImage(product)} alt={product.name}
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                       loading="lazy" />
                   ) : (

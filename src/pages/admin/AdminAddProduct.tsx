@@ -49,6 +49,12 @@ const productSchema = Yup.object({
   trouser_fabric: Yup.string().optional(),
 });
 
+const numericInputProps = {
+  onKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (['e', 'E', '+', '-'].includes(event.key)) event.preventDefault();
+  },
+};
+
 const AdminAddProduct = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -169,31 +175,34 @@ const AdminAddProduct = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-logo-black mb-1.5">Discounted Price (PKR) *</label>
+                <label className="block text-sm font-semibold text-logo-black mb-1.5">Product Price (PKR) *</label>
                 <div className="relative">
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 text-logo-black/50 text-sm font-semibold select-none">PKR</span>
-                  <input type="number" name="price" step="1" min="1" max="9999999" placeholder="0"
-                    value={formik.values.price} onChange={formik.handleChange} onBlur={formik.handleBlur}
-                    className={`${inputCls('price')} pl-14`} />
-                </div>
-                <div className="h-4 mt-0.5"><span className="text-xs text-red-500">{fErr('price')}</span></div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-semibold text-logo-black mb-1.5">Original Price (PKR) <span className="text-xs text-logo-black/50 font-normal">(optional, for strikethrough)</span></label>
-                <div className="relative">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-logo-black/50 text-sm font-semibold select-none">PKR</span>
-                  <input type="number" name="original_price" step="1" min="1" max="9999999" placeholder="Leave empty for no discount"
-                    value={formik.values.original_price} onChange={formik.handleChange} onBlur={formik.handleBlur}
+                  <input type="number" name="original_price" step="1" min="1" max="9999999" placeholder="0"
+                    value={formik.values.original_price} onChange={(event) => formik.setFieldValue('original_price', event.target.value.replace(/\D/g, ''))} onBlur={formik.handleBlur}
+                    {...numericInputProps}
                     className={`${inputCls('original_price')} pl-14`} />
                 </div>
                 <div className="h-4 mt-0.5"><span className="text-xs text-red-500">{fErr('original_price')}</span></div>
               </div>
 
               <div>
+                <label className="block text-sm font-semibold text-logo-black mb-1.5">Discount Price (PKR) *</label>
+                <div className="relative">
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-logo-black/50 text-sm font-semibold select-none">PKR</span>
+                  <input type="number" name="price" step="1" min="1" max="9999999" placeholder="0"
+                    value={formik.values.price} onChange={(event) => formik.setFieldValue('price', event.target.value.replace(/\D/g, ''))} onBlur={formik.handleBlur}
+                    {...numericInputProps}
+                    className={`${inputCls('price')} pl-14`} />
+                </div>
+                <div className="h-4 mt-0.5"><span className="text-xs text-red-500">{fErr('price')}</span></div>
+              </div>
+
+              <div>
                 <label className="block text-sm font-semibold text-logo-black mb-1.5">Stock Quantity *</label>
                 <input type="number" name="stock" min="0" max="99999" placeholder="0"
-                  value={formik.values.stock} onChange={formik.handleChange} onBlur={formik.handleBlur}
+                  value={formik.values.stock} onChange={(event) => formik.setFieldValue('stock', event.target.value.replace(/\D/g, ''))} onBlur={formik.handleBlur}
+                  {...numericInputProps}
                   className={inputCls('stock')} />
                 <div className="h-4 mt-0.5"><span className="text-xs text-red-500">{fErr('stock')}</span></div>
               </div>

@@ -9,6 +9,7 @@ import {
 import { supabase } from '../../services/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCart } from '../../contexts/CartContext';
+import { getProductImage, getProductImages } from '../../utils/image';
 
 interface ProductImage {
   id: string;
@@ -28,6 +29,7 @@ interface Product {
   stock: number;
   created_at: string;
   images?: ProductImage[];
+  product_images?: ProductImage[];
 }
 
 interface Category {
@@ -103,6 +105,7 @@ const Shop = () => {
       const { data: productCounts } = await supabase
         .from('products')
         .select('category_id')
+        .eq('is_active', true)
         .not('category_id', 'is', null);
       
       // Count products per category
@@ -130,7 +133,7 @@ const Shop = () => {
       const from = (currentPage - 1) * ITEMS_PER_PAGE;
       const to   = from + ITEMS_PER_PAGE - 1;
 
-      let query = supabase.from('products').select('*', { count: 'exact' }).eq('is_active', true);
+      let query = supabase.from('products').select('*, product_images(id, image_url, order_index)', { count: 'exact' }).eq('is_active', true);
 
       if (activeCategoryId) query = query.eq('category_id', activeCategoryId);
       if (inStockOnly)      query = query.gt('stock', 0);
@@ -438,8 +441,9 @@ const Shop = () => {
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
               {filteredProducts.map((product) => {
-                const secondImg = product.images && product.images.length > 1 ? product.images[1].image_url : null;
-                const coverImg = product.image_url || (product.images && product.images[0]?.image_url) || null;
+      const productImages = getProductImages(product);
+      const secondImg = productImages[1] ?? null;
+      const coverImg = getProductImage(product) || null;
                 const displayImg = hoveredId === product.id && secondImg ? secondImg : coverImg;
 
                 return (

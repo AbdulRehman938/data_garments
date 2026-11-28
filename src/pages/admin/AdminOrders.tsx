@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { FiSearch, FiEye, FiX, FiPackage, FiTruck, FiCheck, FiXCircle, FiClock, FiChevronDown } from 'react-icons/fi';
 import { supabase } from '../../services/supabase';
 import { useToast } from '../../components/common/Toast';
+import { markDiscontinuedItems } from '../../utils/orderHistory';
 
 type OrderStatus = 'pending' | 'confirmed' | 'shipped' | 'delivered' | 'cancelled';
 
@@ -22,12 +23,13 @@ const useScrollLock = (isOpen: boolean) => {
 };
 
 interface OrderItem {
-  product_id: string;
+  product_id: string | null;
   name: string;
   price: number;
   quantity: number;
   size: string | null;
   color: string | null;
+  is_discontinued?: boolean;
 }
 
 interface Order {
@@ -86,7 +88,11 @@ const AdminOrders = () => {
       if (statusFilter !== 'all') query = query.eq('status', statusFilter);
       const { data, error, count } = await query;
       if (error) throw error;
-      setOrders(data || []);
+      const ordersWithStatus = await Promise.all((data || []).map(async (order) => ({
+        ...order,
+        items: await markDiscontinuedItems(order.items || []),
+      })));
+      setOrders(ordersWithStatus);
       setTotalCount(count || 0);
     } catch (err) {
       notifyError(err);
@@ -179,9 +185,9 @@ const AdminOrders = () => {
                     const Icon = cfg.icon;
                     const isLastOrder = index === filtered.length - 1;
                     return (
-                      <tr key={order.id} className="hover:bg-logo-rose/3 transition-colors">
+                      <tr key={order.id} onClick={() => setViewingOrder(order)} className="hover:bg-logo-rose/3 transition-colors cursor-pointer">
                         <td className="px-5 py-4 font-mono text-xs text-logo-black/50">{order.id.slice(0, 8)}…</td>
-                        <td className="px-5 py-4">
+                        <td className="px-5 py-4" onClick={(event) => event.stopPropagation()}>
                           <p className="font-semibold text-sm text-logo-black">{order.customer_name}</p>
                           <p className="text-xs text-logo-black/50">{order.customer_phone}</p>
                           <p className="text-xs text-logo-black/40">{order.customer_city}</p>
@@ -259,7 +265,7 @@ const AdminOrders = () => {
                 const Icon = cfg.icon;
                 const isLastOrder = index === filtered.length - 1;
                 return (
-                  <div key={order.id} className="bg-white rounded-2xl border border-logo-rose/20 shadow-sm p-4 space-y-3">
+                    <div key={order.id} onClick={() => setViewingOrder(order)} className="bg-white rounded-2xl border border-logo-rose/20 shadow-sm p-4 space-y-3 cursor-pointer">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex-1">
                         <p className="font-semibold text-sm text-logo-black">{order.customer_name}</p>
@@ -273,7 +279,7 @@ const AdminOrders = () => {
                       <span className="text-xs text-logo-black/50">{order.items.length} items · {new Date(order.created_at).toLocaleDateString()}</span>
                       <span className="font-bold text-sm text-action-bordeaux">PKR {order.total_amount.toLocaleString()}</span>
                     </div>
-                    <div className="flex gap-2 pt-2">
+                    <div className="flex gap-2 pt-2" onClick={(event) => event.stopPropagation()}>
                       <button onClick={() => setViewingOrder(order)}
                         className="flex-1 flex items-center justify-center gap-1.5 py-2.5 border border-logo-rose/20 rounded-xl text-xs font-semibold text-logo-rose hover:bg-logo-rose/5 transition-colors cursor-pointer">
                         <FiEye size={13} /> View
@@ -392,7 +398,7 @@ const AdminOrders = () => {
                 {viewingOrder.items.map((item, idx) => (
                   <div key={idx} className="flex items-center justify-between gap-3 py-2 border-b border-logo-rose/8 last:border-0">
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-logo-black truncate">{item.name}</p>
+                      <p className="text-sm font-semibold text-logo-black truncate">{item.name}{item.is_discontinued && <span className="ml-2 inline-flex rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-bold text-gray-600">Discontinued</span>}</p>
                       <div className="flex gap-2 mt-0.5">
                         {item.size && <span className="text-[10px] bg-bg-silk-glow px-1.5 py-0.5 rounded text-logo-black/60">Size: {item.size}</span>}
                         {item.color && <span className="text-[10px] bg-bg-silk-glow px-1.5 py-0.5 rounded text-logo-black/60">Color: {item.color}</span>}

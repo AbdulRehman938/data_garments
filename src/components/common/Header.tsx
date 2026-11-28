@@ -9,6 +9,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCart } from '../../contexts/CartContext';
 import { supabase } from '../../services/supabase';
+import { usePrefetch } from '../../hooks/usePrefetch';
+import { getProductImage } from '../../utils/image';
 
 /* ─── Types ─── */
 interface SearchProduct {
@@ -16,6 +18,7 @@ interface SearchProduct {
   name: string;
   price: number;
   image_url: string | null;
+  product_images?: { id: string; image_url: string; order_index: number }[];
 }
 
 /* ─── Highlight matching letters ─── */
@@ -46,6 +49,12 @@ const Header = () => {
     openCart, closeCart,
   } = useCart();
   const navigate = useNavigate();
+  const prefetch = usePrefetch();
+  const routeImports: Record<string, () => Promise<unknown>> = {
+    '/shop': () => import('../../pages/storefront/Shop'),
+    '/about': () => import('../../pages/storefront/About'),
+    '/contact': () => import('../../pages/storefront/Contact'),
+  };
   const navLinks = [
     { name: 'Shop', path: '/shop' },
     { name: 'About Us', path: '/about' },
@@ -112,7 +121,8 @@ const Header = () => {
     try {
       const { data, error } = await supabase
         .from('products')
-        .select('id, name, price, image_url')
+        .select('id, name, price, image_url, product_images(id, image_url, order_index)')
+        .eq('is_active', true)
         .ilike('name', `%${q}%`)
         .limit(8);
       if (!error) setSearchResults(data || []);
@@ -231,8 +241,8 @@ const Header = () => {
                                 onClick={() => { setIsSearchOpen(false); setSearchQuery(''); setSearchResults([]); }}
                                 className="flex items-center gap-3 px-4 py-3 hover:bg-logo-rose/5 transition-colors group cursor-pointer"
                               >
-                                {product.image_url ? (
-                                  <img src={product.image_url} alt={product.name} className="w-10 h-10 object-cover rounded-lg shrink-0 border border-logo-rose/10" />
+                                {getProductImage(product) ? (
+                                  <img src={getProductImage(product)} alt={product.name} className="w-10 h-10 object-cover rounded-lg shrink-0 border border-logo-rose/10" />
                                 ) : (
                                   <div className="w-10 h-10 bg-bg-silk-glow rounded-lg shrink-0 flex items-center justify-center">
                                     <FiShoppingBag size={16} className="text-logo-rose/40" />
@@ -368,7 +378,7 @@ const Header = () => {
             {/* Nav Links */}
             <nav className="hidden md:flex items-center gap-6">
               {navLinks.map((link) => (
-                <Link key={link.name} to={link.path}
+                <Link key={link.name} to={link.path} onMouseEnter={() => routeImports[link.path] && prefetch(routeImports[link.path])}
                   className="font-sans text-logo-black font-medium hover:text-logo-rose transition-colors duration-200 relative group text-xs">
                   {link.name}
                   <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-logo-rose group-hover:w-full transition-all duration-300" />
@@ -410,7 +420,7 @@ const Header = () => {
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     {navLinks.map((link) => (
-                      <Link key={link.name} to={link.path} onClick={() => setIsMobileMenuOpen(false)}
+                      <Link key={link.name} to={link.path} onMouseEnter={() => routeImports[link.path] && prefetch(routeImports[link.path])} onClick={() => setIsMobileMenuOpen(false)}
                         className="flex items-center justify-between p-3.5 bg-bg-silk-glow/20 hover:bg-logo-rose/5 border border-logo-rose/10 rounded-xl transition-all duration-300 group cursor-pointer">
                         <span className="font-sans text-xs font-semibold text-logo-black group-hover:text-logo-rose transition-colors">{link.name}</span>
                         <span className="text-logo-rose/50 group-hover:translate-x-1 transition-transform duration-300 text-xs">→</span>
