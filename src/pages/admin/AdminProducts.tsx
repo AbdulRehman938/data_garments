@@ -4,8 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiImage, FiX, FiCheck } from 'react-icons/fi';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import { supabase } from '../../utils/supabase';
-import { uploadMultipleImages, deleteImage } from '../../utils/cloudinary';
+import { supabase } from '../../services/supabase';
+import { uploadMultipleImages, deleteImage } from '../../services/cloudinary';
 import { useToast } from '../../components/common/Toast';
 import { CustomSelect, MultiTagInput } from '../../components/common/CustomSelect';
 

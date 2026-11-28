@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiSearch, FiStar, FiEye, FiX, FiTrash2 } from 'react-icons/fi';
-import { supabase } from '../../utils/supabase';
+import { supabase } from '../../services/supabase';
 import { useToast } from '../../components/common/Toast';
 
 // Lock body scroll when modal is open

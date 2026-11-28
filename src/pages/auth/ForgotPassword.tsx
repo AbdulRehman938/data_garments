@@ -5,8 +5,8 @@ import { FiMail, FiUser, FiArrowLeft, FiAlertCircle } from 'react-icons/fi';
 import { Link, useNavigate } from 'react-router-dom';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import { supabase } from '../../utils/supabase';
-import { sendOtpEmail } from '../../utils/email';
+import { supabase } from '../../services/supabase';
+import { sendOtpEmail } from '../../services/email';
 
 const ForgotPassword = () => {
   const navigate = useNavigate();

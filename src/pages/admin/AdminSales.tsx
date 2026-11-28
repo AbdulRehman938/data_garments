@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, react-hooks/set-state-in-effect, react-refresh/only-export-components */
 import { useState, useEffect, useCallback } from 'react';
 import { FiDollarSign, FiTrendingUp, FiShoppingBag, FiCalendar, FiClock } from 'react-icons/fi';
-import { supabase } from '../../utils/supabase';
+import { supabase } from '../../services/supabase';
 import {
   AreaChart, Area, BarChart, Bar,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,

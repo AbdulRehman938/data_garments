@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiSearch, FiEye, FiX, FiPackage, FiTruck, FiCheck, FiXCircle, FiClock, FiChevronDown } from 'react-icons/fi';
-import { supabase } from '../../utils/supabase';
+import { supabase } from '../../services/supabase';
 import { useToast } from '../../components/common/Toast';
 
 type OrderStatus = 'pending' | 'confirmed' | 'shipped' | 'delivered' | 'cancelled';

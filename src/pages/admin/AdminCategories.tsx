@@ -3,8 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiImage, FiX, FiStar, FiCheck } from 'react-icons/fi';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import { supabase } from '../../utils/supabase';
-import { uploadImage } from '../../utils/cloudinary';
+import { supabase } from '../../services/supabase';
+import { uploadImage } from '../../services/cloudinary';
 import { useToast } from '../../components/common/Toast';
 
 const SYSTEM_SETTINGS_KEY = '__SYSTEM_SETTINGS__';

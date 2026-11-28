@@ -3,8 +3,8 @@ import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { FiArrowLeft, FiCheckCircle } from 'react-icons/fi';
-import { supabase } from '../../utils/supabase';
-import { sendOtpEmail } from '../../utils/email';
+import { supabase } from '../../services/supabase';
+import { sendOtpEmail } from '../../services/email';
 
 const VerifyOtp = () => {
   const navigate = useNavigate();

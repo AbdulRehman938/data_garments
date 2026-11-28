@@ -8,8 +8,8 @@ import {
 } from 'react-icons/fi';
 import { Link, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { supabase } from '../../utils/supabase';
-import { getCache, setCache } from '../../utils/db';
+import { supabase } from '../../services/supabase';
+import { getCache, setCache } from '../../services/db';
 import ScrollToTop from '../../components/common/ScrollToTop';
 import { Skeleton, SkeletonCard } from '../../components/common/Skeleton';
 import {
@@ -112,7 +112,9 @@ const AdminDashboard = () => {
         try {
           const parsed = JSON.parse(data.description);
           thresholds = parsed.lowStockThresholds || {};
-        } catch {}
+        } catch {
+          // Use defaults when the stored configuration is not valid JSON.
+        }
       }
       setLowStockThresholds(thresholds);
       await setCache(cacheKey, thresholds);
@@ -376,7 +378,7 @@ const AdminDashboard = () => {
       }`}>
         <div className="h-full flex flex-col">
           <div className="p-4 border-b border-logo-rose/20">
-            <img src="/logo_header.avif" alt="Data Garments" className="w-48 h-12 object-contain mx-auto" />
+            <img src="/images/brand/logo-header.avif" alt="Data Garments" className="w-48 h-12 object-contain mx-auto" />
           </div>
           <nav className="flex-1 py-4 overflow-y-auto">
             {navItems.map((item) => {

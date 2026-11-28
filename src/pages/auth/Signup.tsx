@@ -17,9 +17,9 @@ import {
 import { Link, useNavigate } from "react-router-dom";
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import { supabase } from "../../utils/supabase";
-import { sendOtpEmail } from "../../utils/email";
-import { uploadProfileImage } from "../../utils/storage";
+import { supabase } from "../../services/supabase";
+import { sendOtpEmail } from "../../services/email";
+import { uploadProfileImage } from "../../services/storage";
 import { hashPassword } from "../../utils/password";
 
 interface Country {

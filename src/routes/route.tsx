@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createBrowserRouter, Outlet } from 'react-router-dom';
+import { createBrowserRouter } from 'react-router-dom';
 import { 
   HomePage, 
   Login, 
@@ -23,39 +23,19 @@ import AdminServices from '../pages/admin/AdminServices';
 import AdminOrders from '../pages/admin/AdminOrders';
 import AdminBestSellers from '../pages/admin/AdminBestSellers';
 import AdminReviews from '../pages/admin/AdminReviews';
-import Header from '../components/common/Header';
-import Footer from '../components/common/Footer';
-import ScrollToTop from '../components/common/ScrollToTop';
-import Checkout from '../pages/Checkout';
-import About from '../pages/About';
-import Contact from '../pages/Contact';
-import Privacy from '../pages/Privacy';
-import Terms from '../pages/Terms';
-
-const MainLayout = () => (
-  <div className="flex flex-col min-h-screen">
-    <ScrollToTop />
-    <Header />
-    <main className="grow"><Outlet /></main>
-    <Footer />
-  </div>
-);
-
-const AuthLayout = ({ children }: { children: React.ReactNode }) => (
-  <div className="min-h-screen flex flex-col bg-bg-silk-glow">
-    <ScrollToTop />
-    <Header />
-    <div className="w-full grow flex items-start justify-center px-0 py-8 md:py-5 lg:py-10">
-      {children}
-    </div>
-  </div>
-);
+import Checkout from '../pages/storefront/Checkout';
+import About from '../pages/storefront/About';
+import Contact from '../pages/storefront/Contact';
+import Privacy from '../pages/storefront/Privacy';
+import Terms from '../pages/storefront/Terms';
+import StoreLayout from '../layouts/StoreLayout';
+import AuthLayout from '../layouts/AuthLayout';
 
 export const router = createBrowserRouter([
   /* ── Public routes with Header + Footer ── */
   {
     path: '/',
-    element: <MainLayout />,
+    element: <StoreLayout />,
     children: [
       { index: true, element: <HomePage /> },
       { path: 'shop', element: <Shop /> },

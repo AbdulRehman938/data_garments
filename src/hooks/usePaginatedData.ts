@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect, useCallback } from 'react';
-import { getCache, setCache } from '../utils/db';
+import { getCache, setCache } from '../services/db';
 
 interface UsePaginatedDataOptions<T> {
   key: string;

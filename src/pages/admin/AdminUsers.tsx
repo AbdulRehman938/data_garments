@@ -4,9 +4,9 @@ import { FiSearch, FiPhone, FiMapPin, FiCheck, FiX, FiPlus, FiTrash2, FiUser, Fi
 import { motion, AnimatePresence } from 'framer-motion';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import { supabase } from '../../utils/supabase';
+import { supabase } from '../../services/supabase';
 import { useAuth } from '../../contexts/AuthContext';
-import { uploadProfileImage } from '../../utils/storage';
+import { uploadProfileImage } from '../../services/storage';
 import { hashPassword } from '../../utils/password';
 
 // Lock body scroll when modal is open

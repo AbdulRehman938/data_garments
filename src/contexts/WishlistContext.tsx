@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components, react-hooks/preserve-manual-memoization, react-hooks/set-state-in-effect */
 import { createContext, useContext, useState, useEffect, useCallback, useMemo, type ReactNode } from 'react';
-import { supabase } from '../utils/supabase';
+import { supabase } from '../services/supabase';
 import { useAuth } from './AuthContext';
 
 export interface WishlistItem {

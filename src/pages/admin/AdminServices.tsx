@@ -22,7 +22,7 @@ const useScrollLock = (isOpen: boolean) => {
     };
   }, [isOpen]);
 };
-import { supabase } from '../../utils/supabase';
+import { supabase } from '../../services/supabase';
 import { useToast } from '../../components/common/Toast';
 
 /* ─── Available icons the admin can pick ─── */

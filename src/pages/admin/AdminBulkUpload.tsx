@@ -4,7 +4,7 @@ import {
   FiUploadCloud, FiDownload, FiCheckCircle, FiAlertCircle,
   FiX, FiFileText, FiPackage, FiRefreshCw, FiInfo,
 } from 'react-icons/fi';
-import { supabase } from '../../utils/supabase';
+import { supabase } from '../../services/supabase';
 import { useToast } from '../../components/common/Toast';
 import {
   parseFile, validateCategoryRows, validateProductRows, validateServiceRows,

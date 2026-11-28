@@ -8,7 +8,7 @@ import {
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCart } from '../../contexts/CartContext';
-import { supabase } from '../../utils/supabase';
+import { supabase } from '../../services/supabase';
 
 /* ─── Types ─── */
 interface SearchProduct {
@@ -160,7 +160,7 @@ const Header = () => {
           {/* Logo */}
           <Link to="/" className="shrink-0">
             <motion.img
-              src="/logo_header.avif"
+              src="/images/brand/logo-header.avif"
               alt="Data Garments"
               className="h-8 md:h-9 w-28.75 md:w33.75 max-w-full object-fill"
               whileHover={{ scale: 1.00 }}

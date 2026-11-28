@@ -41,7 +41,7 @@ const Footer = () => {
           <div className="col-span-2 md:col-span-1 flex flex-col gap-5">
             <Link to="/" className="inline-block">
               <img
-                src="/logo_header.avif"
+                src="/images/brand/logo-header.avif"
                 alt="Data Garments"
                 className="h-10 md:h-12 w-auto object-contain"
                 loading="eager"

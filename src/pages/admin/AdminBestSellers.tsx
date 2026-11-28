@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { FiStar, FiCheck, FiAward, FiRefreshCw } from 'react-icons/fi';
-import { supabase } from '../../utils/supabase';
+import { supabase } from '../../services/supabase';
 import { useToast } from '../../components/common/Toast';
 
 const SYSTEM_BEST_SELLERS_KEY = '__SYSTEM_BEST_SELLERS__';

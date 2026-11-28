@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { FiPackage, FiTruck, FiCheck, FiXCircle, FiClock, FiShoppingBag, FiSearch, FiFilter, FiStar, FiCamera, FiX, FiChevronDown } from 'react-icons/fi';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../components/common/Toast';
-import { supabase } from '../../utils/supabase';
+import { supabase } from '../../services/supabase';
 
 interface OrderItem {
   product_id: string;
