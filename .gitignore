@@ -5,6 +5,9 @@ node_modules/
 dist/
 dist-ssr/
 build/
+!scripts/
+!scripts/build/
+!scripts/build/*.js
 coverage/
 *.tsbuildinfo
 
